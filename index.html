@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CineGenie AI — Discover, explore and get personalised movie recommendations powered by IBM watsonx Orchestrate." />
+  <title>CineGenie AI — Your AI-Powered Movie Companion</title>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════ LOADING SCREEN ═══════════════════ -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-inner">
+      <div class="loading-logo">
+        <i class="bi bi-camera-reels-fill"></i>
+        <span>CineGenie <em>AI</em></span>
+      </div>
+      <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+      <p class="loading-text">Loading your cinematic experience…</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TOAST CONTAINER ═══════════════════ -->
+  <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999;"></div>
+
+  <!-- ═══════════════════ NAVBAR ═══════════════════ -->
+  <nav class="navbar navbar-expand-lg fixed-top glass-nav" id="mainNav">
+    <div class="container-xl">
+      <a class="navbar-brand brand-logo" href="#hero">
+        <i class="bi bi-camera-reels-fill"></i>
+        <span>CineGenie <em>AI</em></span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <i class="bi bi-list text-white fs-3"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto gap-1 align-items-lg-center">
+          <li class="nav-item"><a class="nav-link nav-pill" href="#trending">Trending</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#topRated">Top Rated</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#genres">Genres</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#aiChat">AI Chat</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#favorites">Favorites</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#watchlist">Watchlist</a></li>
+          <li class="nav-item ms-lg-2">
+            <button id="themeToggle" class="btn btn-sm btn-glass-outline" title="Toggle theme">
+              <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════ HERO SECTION ═══════════════════ -->
+  <section id="hero" class="hero-section">
+    <div class="hero-bg">
+      <div class="hero-overlay"></div>
+      <div class="hero-particles" id="heroParticles"></div>
+    </div>
+    <div class="container-xl hero-content">
+      <div class="row align-items-center min-vh-100 pt-5">
+        <div class="col-lg-7 hero-text reveal-up">
+          <div class="hero-badge mb-3"><i class="bi bi-stars"></i> Powered by IBM watsonx Orchestrate</div>
+          <h1 class="hero-title">Discover Your Next<br /><span class="gradient-text">Favourite Movie</span></h1>
+          <p class="hero-subtitle">CineGenie AI combines cutting-edge AI with a handpicked library of cinematic masterpieces — so every recommendation feels personal.</p>
+
+          <!-- Search Bar -->
+          <div class="hero-search-wrap mb-4">
+            <div class="hero-search-box">
+              <i class="bi bi-search search-icon"></i>
+              <input type="text" id="heroSearchInput" class="hero-search-input" placeholder="Search by title, genre, actor or director…" autocomplete="off" />
+              <button class="btn btn-search-go" id="heroSearchBtn">Search</button>
+            </div>
+            <div id="heroSearchDropdown" class="search-dropdown d-none"></div>
+          </div>
+
+          <div class="hero-actions gap-3 d-flex flex-wrap">
+            <a href="#trending" class="btn btn-primary-glow btn-lg">
+              <i class="bi bi-film me-2"></i>Explore Movies
+            </a>
+            <a href="#aiChat" class="btn btn-glass-outline btn-lg">
+              <i class="bi bi-robot me-2"></i>Chat with AI
+            </a>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="col-lg-5 hero-stats-col reveal-right mt-5 mt-lg-0">
+          <div class="stats-grid">
+            <div class="stat-card glass-card">
+              <div class="stat-icon"><i class="bi bi-collection-play-fill"></i></div>
+              <div class="stat-num" data-target="12000">0</div>
+              <div class="stat-label">Movies Catalogued</div>
+            </div>
+            <div class="stat-card glass-card">
+              <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+              <div class="stat-num" data-target="850000">0</div>
+              <div class="stat-label">Happy Users</div>
+            </div>
+            <div class="stat-card glass-card">
+              <div class="stat-icon"><i class="bi bi-star-fill"></i></div>
+              <div class="stat-num" data-target="98">0</div>
+              <div class="stat-label">% Satisfaction</div>
+            </div>
+            <div class="stat-card glass-card">
+              <div class="stat-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+              <div class="stat-num" data-target="500">0</div>
+              <div class="stat-label">Genres Covered</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll-indicator">
+      <a href="#trending"><i class="bi bi-chevron-double-down"></i></a>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ FEATURED CAROUSEL ═══════════════════ -->
+  <section id="featured" class="section-pad">
+    <div class="container-xl">
+      <div class="section-header reveal-up">
+        <span class="section-badge"><i class="bi bi-trophy-fill"></i> Featured</span>
+        <h2 class="section-title">Featured <span class="gradient-text">Picks</span></h2>
+        <p class="section-sub">Hand-selected cinematic gems you must not miss.</p>
+      </div>
+      <div id="featuredCarousel" class="carousel slide reveal-up" data-bs-ride="carousel" data-bs-interval="4500">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#featuredCarousel" data-bs-slide-to="0" class="active"></button>
+          <button type="button" data-bs-target="#featuredCarousel" data-bs-slide-to="1"></button>
+          <button type="button" data-bs-target="#featuredCarousel" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner rounded-4 overflow-hidden" id="carouselInner">
+          <!-- JS populated -->
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TRENDING MOVIES ═══════════════════ -->
+  <section id="trending" class="section-pad">
+    <div class="container-xl">
+      <div class="section-header reveal-up">
+        <span class="section-badge"><i class="bi bi-fire"></i> Hot Right Now</span>
+        <h2 class="section-title">Trending <span class="gradient-text">Movies</span></h2>
+        <p class="section-sub">What the world is watching this week.</p>
+      </div>
+      <div class="movie-grid" id="trendingGrid"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TOP RATED MOVIES ═══════════════════ -->
+  <section id="topRated" class="section-pad bg-alt">
+    <div class="container-xl">
+      <div class="section-header reveal-up">
+        <span class="section-badge"><i class="bi bi-star-fill"></i> All-Time Greats</span>
+        <h2 class="section-title">Top <span class="gradient-text">Rated</span></h2>
+        <p class="section-sub">Films that have stood the test of time and audience acclaim.</p>
+      </div>
+      <div class="movie-grid" id="topRatedGrid"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ POPULAR GENRES ═══════════════════ -->
+  <section id="genres" class="section-pad">
+    <div class="container-xl">
+      <div class="section-header reveal-up">
+        <span class="section-badge"><i class="bi bi-grid-3x3-gap-fill"></i> Browse</span>
+        <h2 class="section-title">Popular <span class="gradient-text">Genres</span></h2>
+        <p class="section-sub">Explore movies by the vibe you're in.</p>
+      </div>
+      <div class="genre-grid reveal-up" id="genreGrid"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ RECOMMENDED MOVIES ═══════════════════ -->
+  <section id="recommended" class="section-pad bg-alt">
+    <div class="container-xl">
+      <div class="section-header reveal-up">
+        <span class="section-badge"><i class="bi bi-magic"></i> Just For You</span>
+        <h2 class="section-title">Recommended <span class="gradient-text">For You</span></h2>
+        <p class="section-sub">AI-curated picks based on what audiences love most.</p>
+      </div>
+      <div class="movie-grid" id="recommendedGrid"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ AI CHAT SECTION ═══════════════════ -->
+  <section id="aiChat" class="section-pad aichat-section">
+    <div class="container-xl">
+      <div class="section-header reveal-up">
+        <span class="section-badge aichat-badge">
+          <span class="badge-pulse-dot"></span>
+          IBM watsonx Orchestrate · Live
+        </span>
+        <h2 class="section-title">Chat with <span class="gradient-text">CineGenie AI</span></h2>
+        <p class="section-sub">Ask about genres, moods, actors, hidden gems — your personal AI movie concierge is live and ready.</p>
+      </div>
+
+      <div class="ai-chat-wrapper reveal-up">
+        <!-- ── Left: Chat Panel ── -->
+        <div class="ai-chat-panel glass-card">
+
+          <!-- Creative Panel Header -->
+          <div class="ai-chat-header">
+            <!-- Orbit avatar -->
+            <div class="ai-avatar-orbit">
+              <div class="orbit-ring ring-1"></div>
+              <div class="orbit-ring ring-2"></div>
+              <div class="ai-avatar-core">
+                <i class="bi bi-robot"></i>
+              </div>
+            </div>
+            <div>
+              <div class="ai-name">CineGenie <span class="gradient-text">AI</span></div>
+              <div class="ai-status">
+                <span class="status-dot"></span>
+                Online &mdash; IBM watsonx Orchestrate
+              </div>
+            </div>
+            <div class="ms-auto ai-header-badges">
+              <span class="badge-glass"><i class="bi bi-shield-check-fill text-success"></i> Secure</span>
+              <span class="badge-glass"><i class="bi bi-lightning-charge-fill text-warning"></i> Fast</span>
+              <span class="badge-glass d-none d-lg-inline-flex"><i class="bi bi-cpu-fill" style="color:#818cf8"></i> IBM AI</span>
+            </div>
+          </div>
+
+          <!-- Decorative prompt chips above widget -->
+          <div class="wxo-prompt-chips">
+            <button class="prompt-chip" data-prompt="Suggest a sci-fi movie like Interstellar">🚀 Sci-Fi like Interstellar</button>
+            <button class="prompt-chip" data-prompt="Best thriller movies of all time">🎬 Best Thrillers</button>
+            <button class="prompt-chip" data-prompt="Romantic movies for date night">❤️ Date Night Picks</button>
+            <button class="prompt-chip" data-prompt="Hidden gem movies you must watch">💎 Hidden Gems</button>
+            <button class="prompt-chip" data-prompt="Top action movies 2024">⚡ Action 2024</button>
+          </div>
+
+          <!-- IBM watsonx Orchestrate embedded chat widget mounts here -->
+          <div id="root" class="watson-chat-mount">
+            <!-- Creative pre-load shimmer — removed automatically once widget loads -->
+            <div id="wxo-preload" class="wxo-preload">
+              <div class="wxo-preload-inner">
+                <div class="wxo-orbit-wrap">
+                  <div class="wxo-orbit-ring wxo-r1"></div>
+                  <div class="wxo-orbit-ring wxo-r2"></div>
+                  <div class="wxo-orbit-ring wxo-r3"></div>
+                  <div class="wxo-core-icon"><i class="bi bi-robot"></i></div>
+                </div>
+                <div class="wxo-preload-title">CineGenie AI</div>
+                <div class="wxo-preload-sub">Connecting to IBM watsonx Orchestrate…</div>
+                <div class="wxo-dot-loader">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="wxo-trust-row">
+                  <span class="wxo-trust-chip"><i class="bi bi-shield-fill-check"></i> Enterprise Secure</span>
+                  <span class="wxo-trust-chip"><i class="bi bi-cpu-fill"></i> IBM watsonx</span>
+                  <span class="wxo-trust-chip"><i class="bi bi-stars"></i> AI-Powered</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ai-features-col">
+          <div class="ai-feature-card glass-card reveal-up">
+            <i class="bi bi-chat-left-text-fill feature-icon"></i>
+            <h5>Natural Language</h5>
+            <p>Just type what you feel like watching. CineGenie understands context, mood, and preferences.</p>
+          </div>
+          <div class="ai-feature-card glass-card reveal-up">
+            <i class="bi bi-collection-play-fill feature-icon"></i>
+            <h5>Smart Curation</h5>
+            <p>Recommendations improve with every interaction — always fresh, always relevant.</p>
+          </div>
+          <div class="ai-feature-card glass-card reveal-up">
+            <i class="bi bi-translate feature-icon"></i>
+            <h5>Multi-Language</h5>
+            <p>Discover films from around the world with multilingual support baked right in.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ FAVORITES SECTION ═══════════════════ -->
+  <section id="favorites" class="section-pad bg-alt">
+    <div class="container-xl">
+      <div class="section-header reveal-up">
+        <span class="section-badge"><i class="bi bi-heart-fill"></i> Loved</span>
+        <h2 class="section-title">Your <span class="gradient-text">Favourites</span></h2>
+        <p class="section-sub">Movies you've marked as favourites appear here.</p>
+      </div>
+      <div id="favoritesGrid" class="movie-grid"></div>
+      <div id="favoritesEmpty" class="empty-state glass-card reveal-up">
+        <i class="bi bi-heart"></i>
+        <h4>No favourites yet</h4>
+        <p>Click the <i class="bi bi-heart"></i> on any movie card to add it here.</p>
+        <a href="#trending" class="btn btn-primary-glow">Browse Movies</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ WATCHLIST SECTION ═══════════════════ -->
+  <section id="watchlist" class="section-pad">
+    <div class="container-xl">
+      <div class="section-header reveal-up">
+        <span class="section-badge"><i class="bi bi-bookmark-fill"></i> Saved</span>
+        <h2 class="section-title">Your <span class="gradient-text">Watchlist</span></h2>
+        <p class="section-sub">All the films you're planning to watch next.</p>
+      </div>
+      <div id="watchlistGrid" class="movie-grid"></div>
+      <div id="watchlistEmpty" class="empty-state glass-card reveal-up">
+        <i class="bi bi-bookmark"></i>
+        <h4>Watchlist is empty</h4>
+        <p>Click <i class="bi bi-bookmark-plus"></i> on any card to save it for later.</p>
+        <a href="#trending" class="btn btn-primary-glow">Discover Movies</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ CTA SECTION ═══════════════════ -->
+  <section class="section-pad cta-section">
+    <div class="container-xl">
+      <div class="cta-card glass-card reveal-up text-center">
+        <div class="cta-glow"></div>
+        <span class="section-badge mb-3"><i class="bi bi-stars"></i> Get Started Free</span>
+        <h2 class="section-title mb-3">Ready to Find Your <span class="gradient-text">Next Obsession?</span></h2>
+        <p class="section-sub mb-4">Let CineGenie AI do the hard work — just sit back, relax, and enjoy great cinema.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+          <a href="#aiChat" class="btn btn-primary-glow btn-lg"><i class="bi bi-robot me-2"></i>Ask CineGenie AI</a>
+          <a href="#trending" class="btn btn-glass-outline btn-lg"><i class="bi bi-film me-2"></i>Browse Movies</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <footer class="site-footer">
+    <div class="container-xl">
+      <div class="row gy-5">
+        <div class="col-lg-4">
+          <a class="brand-logo footer-brand" href="#hero">
+            <i class="bi bi-camera-reels-fill"></i>
+            <span>CineGenie <em>AI</em></span>
+          </a>
+          <p class="footer-desc mt-3">Your AI-powered movie companion — discover, explore, and fall in love with great cinema, curated by IBM watsonx Orchestrate.</p>
+          <div class="social-links mt-3">
+            <a href="#" class="social-btn" title="GitHub"><i class="bi bi-github"></i></a>
+            <a href="#" class="social-btn" title="LinkedIn"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="social-btn" title="Twitter/X"><i class="bi bi-twitter-x"></i></a>
+            <a href="#" class="social-btn" title="YouTube"><i class="bi bi-youtube"></i></a>
+          </div>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="footer-heading">Explore</h6>
+          <ul class="footer-links">
+            <li><a href="#trending">Trending</a></li>
+            <li><a href="#topRated">Top Rated</a></li>
+            <li><a href="#genres">Genres</a></li>
+            <li><a href="#recommended">Recommended</a></li>
+            <li><a href="#featured">Featured</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="footer-heading">Account</h6>
+          <ul class="footer-links">
+            <li><a href="#favorites">Favourites</a></li>
+            <li><a href="#watchlist">Watchlist</a></li>
+            <li><a href="#aiChat">AI Chat</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="footer-heading">Company</h6>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Contact</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="footer-heading">Legal</h6>
+          <ul class="footer-links">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <hr class="footer-divider" />
+      <div class="footer-bottom">
+        <span>© 2025 CineGenie AI. Built with <i class="bi bi-heart-fill text-danger"></i> &amp; IBM watsonx Orchestrate.</span>
+        <span class="footer-tagline">Powered by AI · Made for Cinema Lovers</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════ MOVIE DETAIL MODAL ═══════════════════ -->
+  <div class="modal fade" id="movieModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content glass-modal">
+        <div class="modal-header border-0">
+          <h5 class="modal-title gradient-text" id="modalTitle"></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SEARCH RESULTS OVERLAY ═══════════════════ -->
+  <div id="searchResultsSection" class="section-pad d-none">
+    <div class="container-xl">
+      <div class="section-header">
+        <span class="section-badge"><i class="bi bi-search"></i> Results</span>
+        <h2 class="section-title">Search <span class="gradient-text">Results</span></h2>
+        <p class="section-sub" id="searchResultsLabel"></p>
+      </div>
+      <button class="btn btn-glass-outline mb-4" id="clearSearchBtn"><i class="bi bi-x-circle me-2"></i>Clear Search</button>
+      <div class="movie-grid" id="searchResultsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="backToTop" class="btn-back-top" title="Back to top"><i class="bi bi-arrow-up-short"></i></button>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="script.js"></script>
+
+  <!-- ═══════════════════════════════════════════════════════
+       IBM watsonx Orchestrate — Embedded Chat Widget
+       Mounts automatically into <div id="root">
+       DO NOT modify the configuration below.
+  ═══════════════════════════════════════════════════════ -->
+  <script>
+    window.wxOConfiguration = {
+      orchestrationID: "357fe65f24894c6db9bcb77d282e10da_04d34b55-f431-4e3b-b0a8-11b86c2a9720",
+      hostURL: "https://au-syd.watson-orchestrate.cloud.ibm.com",
+      rootElementID: "root",
+      deploymentPlatform: "ibmcloud",
+      crn: "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/357fe65f24894c6db9bcb77d282e10da:04d34b55-f431-4e3b-b0a8-11b86c2a9720::",
+      chatOptions: {
+        agentId: "c4798b47-ef4f-4301-b524-68259a1aecf8",
+        agentEnvironmentId: "6cdf4220-3dc1-4d84-ae3d-dbd0cb053a75"
+      }
+    };
+    setTimeout(function () {
+      const script = document.createElement('script');
+      script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+      script.addEventListener('load', function () {
+        wxoLoader.init();
+        /* Remove the pre-load creative shimmer once the real widget is injected */
+        const shimmer = document.getElementById('wxo-preload');
+        if (shimmer) {
+          shimmer.style.transition = 'opacity 0.5s ease';
+          shimmer.style.opacity = '0';
+          setTimeout(() => shimmer && shimmer.remove(), 520);
+        }
+      });
+      document.head.appendChild(script);
+    }, 0);
+  </script>
+</body>
+</html>
